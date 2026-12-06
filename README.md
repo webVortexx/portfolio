@@ -1,7 +1,7 @@
-# webvortexx.github.io
+# portfolio
 
 Portfolio of Rahul Prajapati, DevOps / Site Reliability Engineer.
-Live at **https://webvortexx.github.io**.
+Live at **https://webvortexx.github.io/portfolio/**.
 
 Plain HTML and CSS with a small, optional script. No framework and no build step; nothing loads from a CDN.
 
@@ -21,7 +21,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `css/style.css` | All styles; design tokens at the top |
 | `js/main.js` | Theme toggle, copy-email, fade-in and nav highlight (the page works without it) |
 | `fonts/` | Inter and JetBrains Mono, self-hosted |
-| `404.html`, `robots.txt`, `sitemap.xml`, `og.png` | Hosting and sharing |
+| `404.html`, `sitemap.xml`, `og.png` | Hosting and sharing |
 
 ## Update the résumé PDF
 

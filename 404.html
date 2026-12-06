@@ -7,14 +7,19 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/portfolio/css/style.css">
-<script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();</script>
 </head>
 <body>
 <main class="wrap notfound">
-  <p class="eyebrow">HTTP 404</p>
+  <p class="kicker" style="justify-content:center">http 404</p>
   <h1>Page not found</h1>
-  <p class="mono">kubectl get page → Error from server (NotFound)</p>
-  <div class="actions"><a class="btn btn-primary" href="/portfolio/">Back to the homepage</a><a class="btn" href="mailto:iamprajapati3000@gmail.com">Email me</a></div>
+  <div class="panel">
+    <div class="panel-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>rahul@sre: ~</span></div>
+    <div class="panel-body mono" style="line-height:1.8">
+      <span class="c-ok">$ </span><b>kubectl get page</b> <span class="c-mut">$REQUEST_URI</span><br>
+      <span style="color:var(--red)">Error from server (NotFound):</span> pages "this-one" not found
+    </div>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="/portfolio/">cd ~/portfolio</a><a class="btn" href="mailto:iamprajapati3000@gmail.com">email me</a></div>
 </main>
 </body>
 </html>

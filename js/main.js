@@ -1,29 +1,15 @@
-// Progressive enhancement only: the page is complete without this file.
+// Progressive enhancement only: the page is complete and readable without this file.
 (function () {
   var root = document.documentElement;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Theme toggle (initial theme is set inline in <head> to avoid a flash)
-  var toggle = document.getElementById('theme');
-  if (toggle) {
-    var sync = function () {
-      var dark = root.dataset.theme === 'dark';
-      toggle.setAttribute('aria-pressed', String(dark));
-      toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    };
-    sync();
-    toggle.addEventListener('click', function () {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
-      sync();
-    });
-  }
-
-  // Header border once the page scrolls
-  var header = document.querySelector('.site-header');
-  if (header) {
-    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+  // Live IST clock in the header
+  var clock = document.getElementById('clock');
+  if (clock && window.Intl) {
+    var fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    var tick = function () { clock.textContent = 'IST ' + fmt.format(new Date()) + ' · Gurugram'; };
+    tick();
+    setInterval(tick, 1000);
   }
 
   // Copy email
@@ -32,12 +18,12 @@
       var status = document.getElementById('copy-status');
       var done = function (msg) {
         btn.textContent = msg;
-        if (status) status.textContent = msg === 'Copied' ? 'Email address copied' : '';
-        setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+        if (status) status.textContent = msg === 'copied ✓' ? 'Email address copied' : '';
+        setTimeout(function () { btn.textContent = 'copy'; }, 1800);
       };
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(btn.dataset.copy).then(function () { done('Copied'); }, function () { done('Copy failed'); });
-      } else { done('Copy failed'); }
+        navigator.clipboard.writeText(btn.dataset.copy).then(function () { done('copied ✓'); }, function () { done('copy failed'); });
+      } else { done('copy failed'); }
     });
   });
 
@@ -45,14 +31,42 @@
   var y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
 
+  // Hero terminal: type the commands, then print their output
+  var term = document.getElementById('term');
+  if (term && !reduce) {
+    var lines = Array.prototype.slice.call(term.querySelectorAll('.t-line'));
+    lines.forEach(function (l) {
+      l.classList.add('pending');
+      var cmd = l.hasAttribute('data-cmd') && l.querySelector('.cmd');
+      if (cmd) { cmd.dataset.full = cmd.textContent; cmd.textContent = ''; }
+    });
+    var i = 0;
+    var next = function () {
+      if (i >= lines.length) return;
+      var l = lines[i++];
+      l.classList.remove('pending');
+      var cmd = l.hasAttribute('data-cmd') && l.querySelector('.cmd');
+      if (!cmd) { setTimeout(next, 70); return; }
+      var full = cmd.dataset.full, n = 0;
+      var type = function () {
+        cmd.textContent = full.slice(0, ++n);
+        if (n < full.length) setTimeout(type, 28 + Math.random() * 40);
+        else setTimeout(next, 380);
+      };
+      setTimeout(type, 260);
+    };
+    setTimeout(next, 400);
+  }
+
   var reveals = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) {
     reveals.forEach(function (el) { el.classList.add('in'); });
+    root.classList.add('js');
     return;
   }
 
-  // Fade-in on scroll. Content in view is shown first, then hiding is enabled,
-  // so nothing stays hidden if this script never runs.
+  // Fade-in on scroll. Content already in view is shown first, then hiding is
+  // enabled, so nothing stays hidden if this script never runs.
   var vh = window.innerHeight;
   reveals.forEach(function (el) { if (el.getBoundingClientRect().top < vh) el.classList.add('in'); });
   root.classList.add('js');

@@ -19,7 +19,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `resume.html` | Résumé, styled for A4 print |
 | `resume.pdf` | PDF made from `resume.html` |
 | `css/style.css` | All styles; design tokens at the top |
-| `js/main.js` | Theme toggle, copy-email, fade-in and nav highlight (the page works without it) |
+| `js/main.js` | Live IST clock, terminal typing, copy-email, fade-in and nav highlight (the page works without it) |
 | `fonts/` | Inter and JetBrains Mono, self-hosted |
 | `404.html`, `sitemap.xml`, `og.png` | Hosting and sharing |
 

@@ -39,10 +39,20 @@
     </nav>
     <div class="nav-tools">
       <span class="clock" aria-hidden="true"><span class="led pulse"></span><span id="clock">IST · Gurugram</span></span>
+      <span class="deploy-pct" id="deploy-pct" aria-hidden="true"></span>
       <a class="btn" href="resume.pdf" download>resume.pdf ↓</a>
     </div>
   </div>
+  <div class="deploy" aria-hidden="true"><i id="deploy-bar"></i></div>
 </header>
+
+<nav class="rail" aria-hidden="true">
+  <a href="#work" tabindex="-1" data-sec="work"><i>01</i><span>work</span></a>
+  <a href="#pipeline" tabindex="-1" data-sec="pipeline"><i>02</i><span>pipeline</span></a>
+  <a href="#experience" tabindex="-1" data-sec="experience"><i>03</i><span>experience</span></a>
+  <a href="#skills" tabindex="-1" data-sec="skills"><i>04</i><span>skills</span></a>
+  <a href="#contact" tabindex="-1" data-sec="contact"><i>05</i><span>contact</span></a>
+</nav>
 
 <main id="main">
 
@@ -70,21 +80,21 @@
 
     <div class="panel term" aria-label="At a glance">
       <div class="panel-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>rahul@sre: ~/platform</span><span class="right">zsh</span></div>
-      <div class="panel-body" id="term"><pre>
-<span class="t-line" data-cmd><span class="ps">$ </span><span class="cmd">kubectl get engineer rahul -o wide</span></span>
-<span class="t-line"><span class="th">NAME    ROLE         CLOUDS          STATUS</span></span>
-<span class="t-line">rahul   devops/sre   azure,oci,aws   <span class="run"><span class="led"></span>Running</span></span>
-<span class="t-line"> </span>
-<span class="t-line" data-cmd><span class="ps">$ </span><span class="cmd">cat focus.yaml</span></span>
-<span class="t-line"><span class="c-pur">iac</span>:        terraform  <span class="c-com"># every env as code</span></span>
-<span class="t-line"><span class="c-pur">delivery</span>:   gitops     <span class="c-com"># flux, 30+ namespaces</span></span>
-<span class="t-line"><span class="c-pur">network</span>:    private    <span class="c-com"># one inspected exit</span></span>
-<span class="t-line"><span class="c-pur">observe</span>:    slos       <span class="c-com"># 50+ servers watched</span></span>
-<span class="t-line"> </span>
-<span class="t-line" data-cmd><span class="ps">$ </span><span class="cmd">echo $MOTTO</span></span>
-<span class="t-line"><span class="c-str">"if the dashboard says green but traffic drops,</span></span>
-<span class="t-line"><span class="c-str"> check from inside the pod."</span></span>
-</pre></div>
+      <div class="panel-body" id="term"><div class="lines">
+<div class="t-line" data-cmd><span class="ps">$ </span><span class="cmd">kubectl get engineer rahul -o wide</span></div>
+<div class="t-line"><span class="th">NAME    ROLE         CLOUDS          STATUS</span></div>
+<div class="t-line">rahul   devops/sre   azure,oci,aws   <span class="run"><span class="led"></span>Running</span></div>
+<div class="t-line"> </div>
+<div class="t-line" data-cmd><span class="ps">$ </span><span class="cmd">cat focus.yaml</span></div>
+<div class="t-line"><span class="c-pur">iac</span>:        terraform  <span class="c-com"># every env as code</span></div>
+<div class="t-line"><span class="c-pur">delivery</span>:   gitops     <span class="c-com"># flux, 30+ namespaces</span></div>
+<div class="t-line"><span class="c-pur">network</span>:    private    <span class="c-com"># one inspected exit</span></div>
+<div class="t-line"><span class="c-pur">observe</span>:    slos       <span class="c-com"># 50+ servers watched</span></div>
+<div class="t-line"> </div>
+<div class="t-line" data-cmd><span class="ps">$ </span><span class="cmd">echo $MOTTO</span></div>
+<div class="t-line"><span class="c-str">"if the dashboard says green but traffic drops,</span></div>
+<div class="t-line"><span class="c-str"> check from inside the pod."</span></div>
+</div></div>
     </div>
   </div>
 </section>
@@ -93,10 +103,10 @@
 <section class="impact" aria-label="Impact in numbers">
   <div class="wrap">
     <ul class="metrics">
-      <li class="panel metric reveal"><div class="panel-head"><span class="led" aria-hidden="true"></span>gitops_namespaces_total</div><div class="panel-body"><b>30<small>+</small></b><span>Kubernetes namespaces reconciled by FluxCD</span></div></li>
-      <li class="panel metric reveal"><div class="panel-head"><span class="led" aria-hidden="true"></span>monitored_servers_total</div><div class="panel-body"><b>50<small>+</small></b><span>production servers on an SLO dashboard</span></div></li>
-      <li class="panel metric reveal"><div class="panel-head"><span class="led" aria-hidden="true"></span>oci_environments</div><div class="panel-body"><b>4</b><span>environments from one Terraform codebase</span></div></li>
-      <li class="panel metric reveal"><div class="panel-head"><span class="led" aria-hidden="true"></span>cloud_certifications</div><div class="panel-body"><b>4</b><span>across OCI, Azure and AWS</span></div></li>
+      <li class="panel metric reveal"><div class="panel-head"><span class="led" aria-hidden="true"></span>gitops_namespaces_total</div><div class="panel-body"><b><span class="count" data-to="30">30</span><small>+</small></b><span>Kubernetes namespaces reconciled by FluxCD</span></div></li>
+      <li class="panel metric reveal"><div class="panel-head"><span class="led" aria-hidden="true"></span>monitored_servers_total</div><div class="panel-body"><b><span class="count" data-to="50">50</span><small>+</small></b><span>production servers on an SLO dashboard</span></div></li>
+      <li class="panel metric reveal"><div class="panel-head"><span class="led" aria-hidden="true"></span>oci_environments</div><div class="panel-body"><b><span class="count" data-to="4">4</span></b><span>environments from one Terraform codebase</span></div></li>
+      <li class="panel metric reveal"><div class="panel-head"><span class="led" aria-hidden="true"></span>cloud_certifications</div><div class="panel-body"><b><span class="count" data-to="4">4</span></b><span>across OCI, Azure and AWS</span></div></li>
     </ul>
   </div>
 </section>
@@ -228,7 +238,7 @@
       <p>The five stages a change goes through on the platforms I run. All of them are in production today.</p>
     </div>
     <div class="panel reveal">
-      <div class="panel-head run-head"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M18 11.5c0 3-3 4.5-9.5 4.5"/></svg><span>workflow: <b class="c-acc">platform-delivery</b> · branch: main</span><span class="right"><span class="state"><span class="led"></span>5/5 stages</span></span></div>
+      <div class="panel-head run-head"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M18 11.5c0 3-3 4.5-9.5 4.5"/></svg><span>workflow: <b class="c-acc">platform-delivery</b> · branch: main</span><span class="right"><span class="state" id="run-state"><span class="led"></span><span id="run-txt">passed 5/5</span></span></span></div>
       <ol class="pipeline">
         <li class="stage"><div class="node"><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span class="n">stage 1</span></div><h3>pipeline</h3><span class="via">azure devops · gh actions</span><p>Six multi-stage pipelines. Infrastructure applies only from saved, approved plans, run by a self-hosted agent inside the VNet.</p></li>
         <li class="stage"><div class="node"><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span class="n">stage 2</span></div><h3>terraform</h3><span class="via">plan → apply</span><p>Every environment as code: HUB, Non-Prod, UAT and Dev on OCI plus six Azure modules.</p></li>
@@ -301,7 +311,7 @@
       <h2>cat toolbelt.yaml</h2>
     </div>
     <div class="panel yaml reveal">
-      <div class="panel-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>toolbelt.yaml</span><span class="right">yaml · utf-8</span></div>
+      <div class="panel-head tabs"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab active">toolbelt.yaml</span><span class="tab" aria-hidden="true">focus.yaml</span><span class="right">yaml · utf-8 · LF</span></div>
       <div class="panel-body">
         <p class="com"># things I use in production, grouped by layer</p>
         <div class="yaml-cols">

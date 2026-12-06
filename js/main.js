@@ -2,9 +2,12 @@
 (function () {
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasIO = 'IntersectionObserver' in window;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-  // Live IST clock in the header
-  var clock = document.getElementById('clock');
+  // ---------- Live IST clock ----------
+  var clock = $('#clock');
   if (clock && window.Intl) {
     var fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     var tick = function () { clock.textContent = 'IST ' + fmt.format(new Date()) + ' · Gurugram'; };
@@ -12,82 +15,157 @@
     setInterval(tick, 1000);
   }
 
-  // Copy email
-  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  // ---------- Copy email ----------
+  $$('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var status = document.getElementById('copy-status');
+      var status = $('#copy-status');
       var done = function (msg) {
         btn.textContent = msg;
         if (status) status.textContent = msg === 'copied ✓' ? 'Email address copied' : '';
         setTimeout(function () { btn.textContent = 'copy'; }, 1800);
       };
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(btn.dataset.copy).then(function () { done('copied ✓'); }, function () { done('copy failed'); });
-      } else { done('copy failed'); }
+      if (navigator.clipboard) navigator.clipboard.writeText(btn.dataset.copy).then(function () { done('copied ✓'); }, function () { done('copy failed'); });
+      else done('copy failed');
     });
   });
 
-  // Year
-  var y = document.getElementById('year');
+  var y = $('#year');
   if (y) y.textContent = new Date().getFullYear();
 
-  // Hero terminal: type the commands, then print their output
-  var term = document.getElementById('term');
+  // ---------- Hero terminal: type commands, then print output ----------
+  var term = $('#term');
   if (term && !reduce) {
-    var lines = Array.prototype.slice.call(term.querySelectorAll('.t-line'));
+    var lines = $$('.t-line', term);
     lines.forEach(function (l) {
       l.classList.add('pending');
-      var cmd = l.hasAttribute('data-cmd') && l.querySelector('.cmd');
+      var cmd = l.hasAttribute('data-cmd') && $('.cmd', l);
       if (cmd) { cmd.dataset.full = cmd.textContent; cmd.textContent = ''; }
     });
-    var i = 0;
-    var next = function () {
-      if (i >= lines.length) return;
-      var l = lines[i++];
+    var li = 0;
+    var nextLine = function () {
+      if (li >= lines.length) return;
+      var l = lines[li++];
       l.classList.remove('pending');
-      var cmd = l.hasAttribute('data-cmd') && l.querySelector('.cmd');
-      if (!cmd) { setTimeout(next, 70); return; }
+      var cmd = l.hasAttribute('data-cmd') && $('.cmd', l);
+      if (!cmd) { setTimeout(nextLine, 70); return; }
       var full = cmd.dataset.full, n = 0;
       var type = function () {
         cmd.textContent = full.slice(0, ++n);
         if (n < full.length) setTimeout(type, 28 + Math.random() * 40);
-        else setTimeout(next, 380);
+        else setTimeout(nextLine, 380);
       };
       setTimeout(type, 260);
     };
-    setTimeout(next, 400);
+    setTimeout(nextLine, 400);
   }
 
-  var reveals = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) {
-    reveals.forEach(function (el) { el.classList.add('in'); });
-    root.classList.add('js');
-    return;
-  }
+  // ---------- Scroll: deploy progress, side rail, nav highlight ----------
+  var bar = $('#deploy-bar'), pct = $('#deploy-pct');
+  var ids = ['work', 'pipeline', 'experience', 'skills', 'contact'];
+  var sections = ids.map(function (id) { return document.getElementById(id); });
+  var railLinks = ids.map(function (id) { return $('.rail a[data-sec="' + id + '"]'); });
+  var navLinks = ids.map(function (id) { return $('.nav-links a[href="#' + id + '"]'); });
+  var lastActive = -2, lastPct = -1, ticking = false;
 
-  // Fade-in on scroll. Content already in view is shown first, then hiding is
-  // enabled, so nothing stays hidden if this script never runs.
-  var vh = window.innerHeight;
-  reveals.forEach(function (el) { if (el.getBoundingClientRect().top < vh) el.classList.add('in'); });
+  var onScroll = function () {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    var whole = Math.round(p * 100);
+    if (pct && whole !== lastPct) {
+      lastPct = whole;
+      pct.textContent = whole >= 100 ? 'deployed ✓' : 'deploying… ' + whole + '%';
+      pct.classList.toggle('done', whole >= 100);
+    }
+    var probe = scrollY + innerHeight * 0.4, active = -1;
+    sections.forEach(function (s, i) { if (s && s.offsetTop <= probe) active = i; });
+    if (p >= 0.995) active = ids.length - 1;
+    if (active !== lastActive) {
+      lastActive = active;
+      ids.forEach(function (_, i) {
+        var r = railLinks[i], n = navLinks[i];
+        if (r) { r.classList.toggle('active', i === active); r.classList.toggle('done', i < active); }
+        if (n) { if (i === active) n.setAttribute('aria-current', 'true'); else n.removeAttribute('aria-current'); }
+      });
+    }
+  };
+  var requestTick = function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+  addEventListener('scroll', requestTick, { passive: true });
+  addEventListener('resize', requestTick);
+  onScroll();
+
+  if (!hasIO) { $$('.reveal').forEach(function (el) { el.classList.add('in'); }); root.classList.add('js'); return; }
+
+  // ---------- Fade-in on scroll (content in view is never hidden) ----------
+  var reveals = $$('.reveal');
+  reveals.forEach(function (el) { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); });
   root.classList.add('js');
   var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -8% 0px' });
   reveals.forEach(function (el) { io.observe(el); });
 
-  // Highlight the nav link for the section in view
-  var links = {};
-  document.querySelectorAll('.nav-links a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
-  var spy = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      var a = links[e.target.id];
-      if (a && e.isIntersecting) {
-        Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
-        a.setAttribute('aria-current', 'true');
-      }
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
+  // ---------- Metric counters ----------
+  if (!reduce) {
+    var countIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        countIO.unobserve(e.target);
+        var el = e.target, to = +el.dataset.to, t0 = Date.now(), dur = 1100;
+        var step = function () {
+          var k = Math.min(1, (Date.now() - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
+          el.textContent = Math.round(to * eased);
+          if (k < 1) setTimeout(step, 30);
+        };
+        el.textContent = '0';
+        setTimeout(step, 30);
+      });
+    }, { threshold: 0.6 });
+    $$('.count').forEach(function (c) { countIO.observe(c); });
+  }
+
+  // ---------- Pipeline: a packet travels through the stages ----------
+  var pipe = $('.pipeline');
+  if (pipe && !reduce) {
+    var stages = $$('.stage', pipe), ticks = $$('.tick', pipe);
+    var state = $('#run-state'), txt = $('#run-txt');
+    var packet = document.createElement('span');
+    packet.className = 'packet';
+    packet.setAttribute('aria-hidden', 'true');
+    pipe.appendChild(packet);
+    pipe.classList.add('armed');
+    var at = 0;
+    var place = function (i, instant) {
+      var r = ticks[i].getBoundingClientRect(), p = pipe.getBoundingClientRect();
+      if (instant) packet.style.transition = 'none';
+      packet.style.transform = 'translate(' + (r.left - p.left + r.width / 2) + 'px,' + (r.top - p.top + r.height / 2) + 'px)';
+      if (instant) { packet.offsetWidth; packet.style.transition = ''; }
+    };
+    var setState = function (done) {
+      if (txt) txt.textContent = done >= stages.length ? 'passed ' + done + '/' + stages.length : 'running ' + done + '/' + stages.length;
+      if (state) state.classList.toggle('running', done < stages.length);
+    };
+    var run = function () {
+      at = 0;
+      setState(0);
+      place(0, true);
+      var step = function () {
+        place(at);
+        setTimeout(function () {
+          stages[at].classList.add('done');
+          at++;
+          setState(at);
+          if (at < stages.length) setTimeout(step, 220);
+          else { packet.classList.add('end'); pipe.classList.remove('armed'); }
+        }, at === 0 ? 350 : 720);
+      };
+      setTimeout(step, 250);
+    };
+    addEventListener('resize', function () { if (at < stages.length) place(Math.min(at, stages.length - 1), true); });
+    var pipeIO = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { pipeIO.disconnect(); run(); }
+    }, { threshold: 0.25 });
+    pipeIO.observe(pipe);
+  }
 })();

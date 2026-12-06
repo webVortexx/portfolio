@@ -350,3 +350,66 @@ section{padding-block:var(--s9)}
 
 @media (prefers-reduced-motion:reduce){.svc:hover,.metric:hover{translate:none}}
 @media print{.deploy,.rail,.packet{display:none!important}}
+
+/* =====================================================================
+   Themes: dark "NOC console" is the default; light is opt-in
+   ===================================================================== */
+:root{--on-accent:#fff;--header-bg:rgb(255 255 255/.86);--footer-bg:rgb(255 255 255/.7);--hover-head:#eaf2fb;
+  --gutter-num:#b8c0c8;--accent-hover:#0550ae;--glow:rgb(9 105 218/.10);--spot:rgb(9 105 218/.30)}
+:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0a0f16; --surface:#0f1620; --surface-2:#0c121a; --panel-head:#131c27;
+  --ink:#e6edf3; --ink-2:#b9c5d1; --muted:#8b98a8; --faint:#5b6878;
+  --line:#223041; --line-soft:#1a2533; --grid:rgb(110 170 255/.055);
+  --accent:#4cc2ff; --accent-soft:rgb(76 194 255/.12); --accent-line:#2f86c8;
+  --ok:#3fb950; --ok-soft:rgb(63 185 80/.14); --warn:#d29922; --warn-soft:rgb(210 153 34/.15);
+  --purple:#c297ff; --string:#a5d6ff; --comment:#6b7a8c; --red:#ff7b72;
+  --shadow:0 0 0 1px rgb(255 255 255/.015),0 24px 48px -28px rgb(0 0 0/.7);
+  --on-accent:#03121d; --header-bg:rgb(10 15 22/.8); --footer-bg:rgb(10 15 22/.6); --hover-head:#162231;
+  --gutter-num:#3a4757; --accent-hover:#84d6ff; --glow:rgb(76 194 255/.11); --spot:rgb(76 194 255/.32);
+}
+body{background-image:
+    radial-gradient(1100px 560px at 78% -140px,var(--glow),transparent 70%),
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+.site-header{background:var(--header-bg)}
+.site-footer{background:var(--footer-bg)}
+.btn-primary{color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--on-accent)}
+.brand-mark{background:var(--ink);color:var(--bg)}
+.svc:hover .panel-head{background:var(--hover-head)}
+.term .t-line::before{color:var(--gutter-num)}
+.rail a.active i{color:var(--on-accent)}
+::selection{background:var(--accent);color:var(--on-accent)}
+:root:not([data-theme="light"]) .panel-head .dots i{opacity:.85}
+:root:not([data-theme="light"]) .led{box-shadow:0 0 0 3px var(--ok-soft),0 0 10px rgb(63 185 80/.6)}
+:root:not([data-theme="light"]) .metric b,:root:not([data-theme="light"]) .hero h1{text-shadow:0 0 28px rgb(76 194 255/.18)}
+:root:not([data-theme="light"]) .stack-line li,:root:not([data-theme="light"]) .tags li{background:var(--surface)}
+
+/* Theme toggle */
+.icon-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.icon-btn:hover{border-color:var(--faint)}
+.icon-btn svg{width:16px;height:16px}
+.icon-sun{display:none}
+:root:not([data-theme="light"]) .icon-sun{display:block}
+:root:not([data-theme="light"]) .icon-moon{display:none}
+
+/* Telemetry strip under the hero (decorative waveform, no data) */
+.hero{padding-bottom:var(--s5)}
+.pulse-strip{position:relative;height:150px;margin-top:clamp(28px,5vw,56px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.pulse-strip canvas{display:block;width:100%;height:100%}
+.impact{padding-top:var(--s5)}
+@media (max-width:640px){.pulse-strip{height:110px}}
+
+/* Cursor flashlight on the grid (fine pointers only) */
+.spot{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .4s;
+  background-image:linear-gradient(var(--spot) 1px,transparent 1px),linear-gradient(90deg,var(--spot) 1px,transparent 1px);
+  background-size:32px 32px;background-position:-1px calc(-1px - var(--sy,0px));
+  -webkit-mask-image:radial-gradient(circle 190px at var(--mx,-999px) var(--my,-999px),#000,transparent);
+  mask-image:radial-gradient(circle 190px at var(--mx,-999px) var(--my,-999px),#000,transparent)}
+.spot.on{opacity:1}
+main,.site-footer{position:relative;z-index:1}
+@media print{.spot,.pulse-strip,.icon-btn{display:none!important}}
+.btn{white-space:nowrap}
+@media (max-width:1280px){.deploy-pct{display:none}}

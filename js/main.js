@@ -74,6 +74,20 @@
   var lastActive = -2, lastPct = -1, ticking = false;
 
   var hdr = $('#hdr'), heroEl = $('#top'), contactEl = $('#contact'), rail = $('.rail');
+  // ---------- Mobile menu ----------
+  var menuBtn = $('.menu-btn');
+  if (menuBtn && hdr) {
+    var setMenu = function (open) {
+      hdr.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    };
+    menuBtn.addEventListener('click', function () { setMenu(!hdr.classList.contains('open')); });
+    $$('.nav-links a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hdr.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
+    addEventListener('resize', function () { if (innerWidth > 900) setMenu(false); });
+  }
+
   // Layout is measured only on load/resize, never inside the scroll handler (no forced reflow).
   var M = { heroH: 0, contactTop: 0, max: 0, vh: 0, tops: [] };
   var measure = function () {

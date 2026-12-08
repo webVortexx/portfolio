@@ -30,7 +30,7 @@
 <header class="site-header" id="hdr">
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="Rahul Prajapati, back to top"><span class="brand-mark" aria-hidden="true">RP</span><span>Rahul Prajapati</span></a>
-    <nav class="nav-links" aria-label="Sections">
+    <nav class="nav-links" id="nav-links" aria-label="Sections">
       <a href="#work">Work</a>
       <a href="#pipeline">Pipeline</a>
       <a href="#experience">Experience</a>
@@ -41,6 +41,7 @@
       <span class="clock" aria-hidden="true"><span class="led pulse"></span><span id="clock">IST · Gurugram</span></span>
       <a class="btn btn-line" href="resume.pdf" download>Résumé</a>
       <a class="btn btn-ink" href="mailto:iamprajapati3000@gmail.com">Get in touch</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="m1" d="M4 7h16"/><path class="m2" d="M4 12h16"/><path class="m3" d="M4 17h16"/></svg></button>
     </div>
   </div>
   <div class="deploy" aria-hidden="true"><i id="deploy-bar"></i></div>
@@ -198,7 +199,7 @@
         <div class="vis" aria-hidden="true">
           <div class="dia">
             <div class="row"><span class="nd">OKE pods</span><i class="wire"></i><span class="nd">DRG</span><i class="wire"></i><span class="nd strong hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/></svg>Network Firewall</span><i class="wire"></i><span class="nd">Internet</span></div>
-            <div class="fan" style="margin-left:min(300px,42%)"><span class="nd">FastConnect <small>scoped SNAT</small></span></div>
+            <div class="fan offset"><span class="nd">FastConnect <small>scoped SNAT</small></span></div>
           </div>
           <canvas class="field" data-field="card" data-seed="3"></canvas>
         </div>
@@ -233,6 +234,7 @@
           <p class="meta">Cubastion · Observability</p>
           <h3>Availability monitoring</h3>
           <p>Per-service health from 50+ production servers on a live SLO dashboard.</p>
+          <ul class="kpis"><li><b>50+</b><span>servers reporting</span></li><li><b>1</b><span>SLO dashboard</span></li><li><b>19c</b><span>Oracle DB metrics</span></li></ul>
           <details>
             <summary>Read more</summary>
             <ul class="points">

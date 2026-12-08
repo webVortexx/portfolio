@@ -454,3 +454,51 @@ section{padding-block:var(--s9)}
 @keyframes sway{from{transform:skewX(-1.4deg)}to{transform:skewX(1.4deg)}}
 .calm .field,.calm .track,.calm .wire{animation-play-state:paused!important}
 .calm .field.sway{animation:none!important;will-change:auto;transform:none}
+
+/* ===== UI polish pass ===== */
+/* header: readable section links */
+.nav-links{font-size:.75rem}
+.nav-links a{color:var(--ink-2)}
+/* contact pill matches the other pills */
+.contact-copy > p.chip{margin:0;font-size:.6875rem;max-width:none;color:#fff}
+/* project cards */
+.vis .field{height:38%}
+.b-card .txt{gap:12px}
+.b-card.light .vis{height:160px}
+.fan.offset{margin-left:min(300px,42%)}
+.b-card.wide .txt{justify-content:flex-start;padding:30px 30px 28px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:var(--s4);background:rgb(255 255 255/.14);border:1px solid rgb(255 255 255/.14);border-radius:6px;overflow:hidden}
+.kpis li{display:flex;flex-direction:column;gap:8px;padding:14px 14px 13px;background:var(--deep)}
+.kpis b{font:400 2rem/1 var(--serif);color:#fff;letter-spacing:-.01em}
+.kpis span{font:400 .6875rem/1.3 var(--mono);color:rgb(255 255 255/.62)}
+.b-card:focus-within{box-shadow:0 0 0 2px var(--cobalt)}
+/* mobile menu */
+.menu-btn{display:none;width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;place-items:center;cursor:pointer;padding:0}
+.menu-btn svg{width:18px;height:18px}
+.menu-btn path{transition:transform .25s ease,opacity .2s;transform-origin:12px 12px}
+.site-header.open .menu-btn .m1{transform:translateY(5px) rotate(45deg)}
+.site-header.open .menu-btn .m2{opacity:0}
+.site-header.open .menu-btn .m3{transform:translateY(-5px) rotate(-45deg)}
+.site-header.over-hero .menu-btn{border-color:rgb(255 255 255/.45)}
+@media (max-width:900px){
+  .menu-btn{display:grid}
+  .site-header.open{background:#fff;color:var(--ink);border-bottom-color:var(--line)}
+  .site-header.open .nav-links{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;margin:0;padding:6px var(--gutter) 14px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 24px 30px -24px rgb(11 16 32/.3);font-size:.8125rem}
+  .site-header.open .nav-links a{color:var(--ink);padding:15px 0;border-bottom:1px solid var(--line-soft)}
+  .site-header.open .nav-links a:last-child{border-bottom:0}
+  .site-header.open .brand-mark{background:var(--cobalt);color:#fff}
+  .site-header.open .btn-line{background:transparent;border-color:var(--line);color:var(--ink)}
+  .site-header.open .btn-ink{background:var(--ink);border-color:var(--ink);color:#fff}
+  .site-header.open .menu-btn{border-color:var(--line)}
+}
+@media (max-width:400px){.brand > span:last-child{display:none}}
+/* phones: compact diagrams */
+@media (max-width:560px){
+  .dia{padding:20px 18px;gap:12px}
+  .dia .nd{padding:6px 9px;font-size:.75rem}
+  .dia .wire{width:14px}
+  .fan.offset{margin-left:0}
+  .wave-label{display:none}
+  .kpis b{font-size:1.5rem}
+  .kpis li{padding:12px 10px}
+}

@@ -447,3 +447,10 @@ section{padding-block:var(--s9)}
 /* paint isolation: canvases and cards repaint without touching the rest */
 .stage,.b-card .vis,.contact{contain:paint}
 .field{contain:strict}
+/* grass motion: front layers are pre-painted canvases swayed by the compositor */
+.field.sway{left:-3%;right:auto;width:106%;transform-origin:50% 100%;will-change:transform;animation:sway 6.5s ease-in-out infinite alternate}
+.field.sway-2{animation-duration:4.8s;animation-delay:-2.2s}
+.field.paused{animation-play-state:paused}
+@keyframes sway{from{transform:skewX(-1.4deg)}to{transform:skewX(1.4deg)}}
+.calm .field,.calm .track,.calm .wire{animation-play-state:paused!important}
+.calm .field.sway{animation:none!important;will-change:auto;transform:none}

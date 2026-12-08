@@ -30,156 +30,143 @@
     ]
   };
 
-  // Performance: skip redraws while the page is scrolling, and keep phones static.
-  var scrollQuietAt = 0;
-  addEventListener('scroll', function () { scrollQuietAt = performance.now() + 200; }, { passive: true });
+  // Performance: grass is painted ONCE per canvas. Motion comes from CSS transforms on
+  // separate front-layer canvases (compositor-only, never blocks scrolling).
+  var scrollQuietAt = 0, scrolling = false, scrollTimer = 0;
+  var calm = false;            // set when the browser renders slowly: all motion off
+  var swayLayers = [];         // { c: canvas, vis: bool }
+  function applySway() {
+    swayLayers.forEach(function (s) { s.c.classList.toggle('paused', calm || scrolling || !s.vis); });
+  }
+  addEventListener('scroll', function () {
+    scrollQuietAt = performance.now() + 200;
+    if (!scrolling) { scrolling = true; applySway(); }
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { scrolling = false; applySway(); }, 220);
+  }, { passive: true });
+  // Adaptive: sample ~45 frames after start; if the median frame is slow, go static.
+  function checkSpeed() {
+    var d = [], last = 0;
+    function f(now) {
+      if (document.hidden) { last = 0; return requestAnimationFrame(f); }
+      if (last) d.push(now - last);
+      last = now;
+      if (d.length < 45) return requestAnimationFrame(f);
+      d.sort(function (a, b) { return a - b; });
+      if (d[d.length >> 1] > 24) { calm = true; applySway(); document.documentElement.classList.add('calm'); }
+    }
+    requestAnimationFrame(f);
+  }
   var lite = window.matchMedia && (matchMedia('(max-width: 760px)').matches || matchMedia('(pointer: coarse)').matches);
   if (navigator.connection && navigator.connection.saveData) lite = true;
-  var FRAME_MS = 42; // ~24 fps is plenty for swaying grass
+  var SWAY = 2; // number of front layers that sway
 
-  function Field(cv) {
-    var kind = cv.getAttribute('data-field') || 'card';
-    var animate = cv.hasAttribute('data-animate') && !reduce && !lite;
-    var seed = +(cv.getAttribute('data-seed') || 1);
+  // Paint the layers of `kind` whose index passes `pick` onto cv, once (and on resize).
+  function Field(cv, kind, seed, pick) {
     var ctx = cv.getContext('2d');
-    var w = 0, h = 0, layers = [], t = 0, running = false, visible = true, last = 0;
-    var MOVING = 2;           // only the front layers sway; the rest is cached once
-    var back = null, bctx = null, dpr = 1;
+    var lastW = -1, lastH = -1;
 
-    function build() {
-      var r = cv.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, animate ? 1.25 : 2);
-      w = r.width; h = r.height;
-      if (!w || !h) return;
+    function lean(b, li) { return (Math.sin(b.x * .013 + li) * .55 * (.16 + li * .035) + b.bend * .25) * b.len; }
+
+    function paint() {
+      var r = cv.getBoundingClientRect(), w = r.width, h = r.height;
+      if (!w || !h || (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 2)) return;
+      lastW = w; lastH = h;
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
       var rand = rng(seed * 9973 + Math.round(w));
-      layers = LAYERS[kind].map(function (L, li) {
+      LAYERS[kind].forEach(function (L, li) {
+        // always consume the same random numbers so every canvas of a field agrees
         var ph1 = rand() * 10, ph2 = rand() * 10;
         var hillY = function (x) { return h * L.top + h * L.amp * (Math.sin(x * L.f + ph1) * .6 + Math.sin(x * L.f * 2.3 + ph2) * .4); };
-        var shades = [mix(L.body, '#ffffff', .12), L.body, mix(L.body, '#0b2a06', .18)];
-        var buckets = [[], [], []];
-        var moving = animate && li >= LAYERS[kind].length - MOVING;
-        var gap = L.gap * (moving ? .85 : .62);
+        var buckets = [[], [], []], gap = L.gap * .62;
         for (var x = -12; x < w + 12; x += gap * (.45 + rand() * 1.1)) {
           var clump = Math.sin(x * .021 + ph1) * .45 + Math.sin(x * .057 + ph2) * .25;
           var tall = .75 + .5 * (.5 + .5 * Math.sin(x * .013 + ph2));
-          var b = {
-            x: x + (rand() - .5) * gap,
-            y: hillY(x) + rand() * h * .03,
+          buckets[Math.floor(rand() * 3)].push({
+            x: x + (rand() - .5) * gap, y: hillY(x) + rand() * h * .03,
             len: h * (L.hmin + rand() * (L.hmax - L.hmin)) * tall,
-            bend: clump + (rand() - .5) * 1.1,
-            wb: L.lw * (.7 + rand() * .7),
-            pink: rand() < L.pink,
-            ph: rand() * 6.28
-          };
-          buckets[Math.floor(rand() * 3)].push(b);
+            bend: clump + (rand() - .5) * 1.1, wb: L.lw * (.7 + rand() * .7), pink: rand() < L.pink, ph: rand() * 6.28
+          });
         }
         var haze = [];
         for (var k = 0; k < Math.ceil(w / 260); k++) haze.push({ x: rand() * w, r: 90 + rand() * 160 });
-        var grad = ctx.createLinearGradient(0, h * L.top - h * L.amp, 0, h);
-        grad.addColorStop(0, L.hill); grad.addColorStop(1, mix(L.hill, '#0b2a06', .35));
-        var ridge = [];
-        for (var rx = -10; rx <= w + 10; rx += 8) ridge.push(rx, hillY(rx) + 4);
-        return { L: L, li: li, hillY: hillY, shades: shades, buckets: buckets, haze: haze, grad: grad, ridge: ridge, moving: moving };
-      });
-      // cache the still layers in an offscreen canvas
-      back = null;
-      if (animate) {
-        back = document.createElement('canvas');
-        back.width = cv.width; back.height = cv.height;
-        bctx = back.getContext('2d');
-        bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var main = ctx; ctx = bctx;
-        layers.forEach(function (G) { if (!G.moving) drawLayer(G); });
-        ctx = main;
-      }
-    }
+        if (!pick(li)) return;
 
-    function lean(b, li) {
-      var s = Math.sin(t * 1.25 + b.x * .013 + li) * .55 + Math.sin(t * .5 + b.x * .0045 + b.ph * .2) * .45;
-      return (s * (.16 + li * .035) + b.bend * .25) * b.len;
-    }
-
-    function drawLayer(G) {
-      var L = G.L;
-      // hill body
-      ctx.beginPath();
-      ctx.moveTo(-10, h + 2);
-      for (var p = 0; p < G.ridge.length; p += 2) ctx.lineTo(G.ridge[p], G.ridge[p + 1]);
-      ctx.lineTo(w + 10, h + 2);
-      ctx.closePath();
-      ctx.fillStyle = G.grad; ctx.fill();
-      // blades as tapered filled shapes, batched by shade
-      ctx.lineCap = 'round';
-      G.buckets.forEach(function (list, si) {
-        ctx.fillStyle = G.shades[si];
-        ctx.beginPath();
-        for (var i = 0; i < list.length; i++) {
-          var b = list[i], l = lean(b, G.li);
-          var cx = b.x + l * .35, cy = b.y - b.len * .55, tx = b.x + l, ty = b.y - b.len;
-          ctx.moveTo(b.x - b.wb, b.y);
-          ctx.quadraticCurveTo(cx - b.wb * .5, cy, tx, ty);
-          ctx.quadraticCurveTo(cx + b.wb * .5, cy, b.x + b.wb, b.y);
-          ctx.closePath();
-        }
-        ctx.fill();
-      });
-      // tips: green and pink
-      ctx.lineWidth = Math.max(1, L.lw * .8);
-      [false, true].forEach(function (pink) {
-        ctx.strokeStyle = pink ? '#f3b3ea' : L.tip;
-        ctx.globalAlpha = pink ? .95 : .7;
-        ctx.beginPath();
-        G.buckets.forEach(function (list) {
-          for (var i = 0; i < list.length; i++) {
-            var b = list[i];
-            if (b.pink !== pink) continue;
-            var l = lean(b, G.li);
-            ctx.moveTo(b.x + l * .62, b.y - b.len * .78);
-            ctx.lineTo(b.x + l, b.y - b.len);
-          }
+        // hill body
+        ctx.beginPath(); ctx.moveTo(-10, h + 2);
+        for (var hx = -10; hx <= w + 10; hx += 8) ctx.lineTo(hx, hillY(hx) + 4);
+        ctx.lineTo(w + 10, h + 2); ctx.closePath();
+        var g = ctx.createLinearGradient(0, h * L.top - h * L.amp, 0, h);
+        g.addColorStop(0, L.hill); g.addColorStop(1, mix(L.hill, '#0b2a06', .35));
+        ctx.fillStyle = g; ctx.fill();
+        // blades: tapered filled shapes, batched by shade
+        var shades = [mix(L.body, '#ffffff', .12), L.body, mix(L.body, '#0b2a06', .18)];
+        buckets.forEach(function (list, si) {
+          ctx.fillStyle = shades[si]; ctx.beginPath();
+          list.forEach(function (b) {
+            var l = lean(b, li), cx = b.x + l * .35, cy = b.y - b.len * .55;
+            ctx.moveTo(b.x - b.wb, b.y);
+            ctx.quadraticCurveTo(cx - b.wb * .5, cy, b.x + l, b.y - b.len);
+            ctx.quadraticCurveTo(cx + b.wb * .5, cy, b.x + b.wb, b.y);
+            ctx.closePath();
+          });
+          ctx.fill();
         });
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      });
-      // soft pink haze along the far ridges
-      if (G.li < 2) {
-        G.haze.forEach(function (z) {
-          var y = G.hillY(z.x) - 6, r = Math.min(z.r, y - 2);
+        // tips: green and pink
+        ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1, L.lw * .8);
+        [false, true].forEach(function (pink) {
+          ctx.strokeStyle = pink ? '#f3b3ea' : L.tip; ctx.globalAlpha = pink ? .95 : .7; ctx.beginPath();
+          buckets.forEach(function (list) {
+            list.forEach(function (b) {
+              if (b.pink !== pink) return;
+              var l = lean(b, li);
+              ctx.moveTo(b.x + l * .62, b.y - b.len * .78); ctx.lineTo(b.x + l, b.y - b.len);
+            });
+          });
+          ctx.stroke(); ctx.globalAlpha = 1;
+        });
+        // soft pink haze along the far ridges
+        if (li < 2) haze.forEach(function (z) {
+          var y = hillY(z.x) - 6, r = Math.min(z.r, y - 2);
           if (r < 24) return;
           var rg = ctx.createRadialGradient(z.x, y, 0, z.x, y, r);
           rg.addColorStop(0, 'rgba(243,179,234,.20)'); rg.addColorStop(1, 'rgba(243,179,234,0)');
           ctx.fillStyle = rg; ctx.fillRect(z.x - r, y - r, r * 2, r * 2);
         });
-      }
+      });
     }
+    paint();
+    var timer = 0;
+    addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(paint, 150); });
+  }
 
-    function draw() {
-      if (!w || !h) return;
-      ctx.clearRect(0, 0, w, h);
-      if (back) {
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.restore();
-        layers.forEach(function (G) { if (G.moving) drawLayer(G); });
-      } else layers.forEach(drawLayer);
+  function setupField(cv) {
+    var kind = cv.getAttribute('data-field') || 'card';
+    var seed = +(cv.getAttribute('data-seed') || 1);
+    var n = LAYERS[kind].length;
+    var sway = cv.hasAttribute('data-animate') && !reduce && !lite;
+    if (!sway) { Field(cv, kind, seed, function () { return true; }); return; }
+    // back layers stay on the original canvas; each front layer gets its own swaying canvas
+    Field(cv, kind, seed, function (li) { return li < n - SWAY; });
+    var after = cv, layers = [];
+    for (var k = n - SWAY; k < n; k++) {
+      var c = document.createElement('canvas');
+      c.className = cv.className + ' sway sway-' + (k - (n - SWAY) + 1);
+      c.setAttribute('aria-hidden', 'true');
+      after.parentNode.insertBefore(c, after.nextSibling);
+      after = c;
+      var s = { c: c, vis: true };
+      layers.push(s); swayLayers.push(s);
+      (function (li) { Field(c, kind, seed, function (x) { return x === li; }); })(k);
     }
-
-    function frame(now) {
-      if (!running) return;
-      if (now >= scrollQuietAt && now - last >= FRAME_MS) { t += (last ? Math.min(.1, (now - last) / 1000) : 0); last = now; draw(); }
-      requestAnimationFrame(frame);
-    }
-    function play() { if (!animate || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
-    function pause() { running = false; }
-
-    build(); draw();
-    var lastW = w;
-    addEventListener('resize', function () { var r = cv.getBoundingClientRect(); if (Math.abs(r.width - lastW) > 1 || Math.abs(r.height - h) > 1) { build(); lastW = w; draw(); } });
-    if (animate) {
-      document.addEventListener('visibilitychange', function () { document.hidden ? pause() : play(); });
-      if (hasIO) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; visible ? play() : pause(); }).observe(cv);
-      play();
-    }
+    // stop the CSS sway when off-screen
+    if (hasIO) new IntersectionObserver(function (e) {
+      layers.forEach(function (s) { s.vis = e[0].isIntersecting; });
+      applySway();
+    }).observe(cv);
   }
 
   // ---------- Telemetry line (monitoring card): slow, unlabeled ----------
@@ -259,6 +246,7 @@
     }
     function frame(now) {
       if (!running) return;
+      if (calm) { running = false; return; }
       requestAnimationFrame(frame);
       if (now < scrollQuietAt || (last && now - last < 33)) return;
       var dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
@@ -266,7 +254,7 @@
       while (offset >= STEP) { offset -= STEP; advance(); }
       draw();
     }
-    function play() { if (reduce || lite || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
+    function play() { if (reduce || lite || calm || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
     function pause() { running = false; }
     size(); draw();
     addEventListener('resize', function () { size(); draw(); });
@@ -276,8 +264,9 @@
   }
 
   var start = function () {
-    Array.prototype.forEach.call(document.querySelectorAll('canvas.field'), function (cv) { if (cv.getContext) Field(cv); });
+    Array.prototype.forEach.call(document.querySelectorAll('canvas.field'), function (cv) { if (cv.getContext) setupField(cv); });
     Array.prototype.forEach.call(document.querySelectorAll('canvas[data-wave]'), function (cv) { if (cv.getContext) Wave(cv); });
+    if (!reduce && !lite) checkSpeed();
   };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
 })();

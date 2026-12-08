@@ -30,16 +30,25 @@
     ]
   };
 
+  // Performance: skip redraws while the page is scrolling, and keep phones static.
+  var scrollQuietAt = 0;
+  addEventListener('scroll', function () { scrollQuietAt = performance.now() + 200; }, { passive: true });
+  var lite = window.matchMedia && (matchMedia('(max-width: 760px)').matches || matchMedia('(pointer: coarse)').matches);
+  if (navigator.connection && navigator.connection.saveData) lite = true;
+  var FRAME_MS = 42; // ~24 fps is plenty for swaying grass
+
   function Field(cv) {
     var kind = cv.getAttribute('data-field') || 'card';
-    var animate = cv.hasAttribute('data-animate') && !reduce;
+    var animate = cv.hasAttribute('data-animate') && !reduce && !lite;
     var seed = +(cv.getAttribute('data-seed') || 1);
     var ctx = cv.getContext('2d');
     var w = 0, h = 0, layers = [], t = 0, running = false, visible = true, last = 0;
+    var MOVING = 2;           // only the front layers sway; the rest is cached once
+    var back = null, bctx = null, dpr = 1;
 
     function build() {
       var r = cv.getBoundingClientRect();
-      var dpr = Math.min(window.devicePixelRatio || 1, animate ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, animate ? 1.25 : 2);
       w = r.width; h = r.height;
       if (!w || !h) return;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
@@ -50,7 +59,8 @@
         var hillY = function (x) { return h * L.top + h * L.amp * (Math.sin(x * L.f + ph1) * .6 + Math.sin(x * L.f * 2.3 + ph2) * .4); };
         var shades = [mix(L.body, '#ffffff', .12), L.body, mix(L.body, '#0b2a06', .18)];
         var buckets = [[], [], []];
-        var gap = L.gap * .62;
+        var moving = animate && li >= LAYERS[kind].length - MOVING;
+        var gap = L.gap * (moving ? .85 : .62);
         for (var x = -12; x < w + 12; x += gap * (.45 + rand() * 1.1)) {
           var clump = Math.sin(x * .021 + ph1) * .45 + Math.sin(x * .057 + ph2) * .25;
           var tall = .75 + .5 * (.5 + .5 * Math.sin(x * .013 + ph2));
@@ -67,8 +77,23 @@
         }
         var haze = [];
         for (var k = 0; k < Math.ceil(w / 260); k++) haze.push({ x: rand() * w, r: 90 + rand() * 160 });
-        return { L: L, li: li, hillY: hillY, shades: shades, buckets: buckets, haze: haze };
+        var grad = ctx.createLinearGradient(0, h * L.top - h * L.amp, 0, h);
+        grad.addColorStop(0, L.hill); grad.addColorStop(1, mix(L.hill, '#0b2a06', .35));
+        var ridge = [];
+        for (var rx = -10; rx <= w + 10; rx += 8) ridge.push(rx, hillY(rx) + 4);
+        return { L: L, li: li, hillY: hillY, shades: shades, buckets: buckets, haze: haze, grad: grad, ridge: ridge, moving: moving };
       });
+      // cache the still layers in an offscreen canvas
+      back = null;
+      if (animate) {
+        back = document.createElement('canvas');
+        back.width = cv.width; back.height = cv.height;
+        bctx = back.getContext('2d');
+        bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var main = ctx; ctx = bctx;
+        layers.forEach(function (G) { if (!G.moving) drawLayer(G); });
+        ctx = main;
+      }
     }
 
     function lean(b, li) {
@@ -81,12 +106,10 @@
       // hill body
       ctx.beginPath();
       ctx.moveTo(-10, h + 2);
-      for (var x = -10; x <= w + 10; x += 8) ctx.lineTo(x, G.hillY(x) + 4);
+      for (var p = 0; p < G.ridge.length; p += 2) ctx.lineTo(G.ridge[p], G.ridge[p + 1]);
       ctx.lineTo(w + 10, h + 2);
       ctx.closePath();
-      var g = ctx.createLinearGradient(0, h * L.top - h * L.amp, 0, h);
-      g.addColorStop(0, L.hill); g.addColorStop(1, mix(L.hill, '#0b2a06', .35));
-      ctx.fillStyle = g; ctx.fill();
+      ctx.fillStyle = G.grad; ctx.fill();
       // blades as tapered filled shapes, batched by shade
       ctx.lineCap = 'round';
       G.buckets.forEach(function (list, si) {
@@ -135,12 +158,15 @@
     function draw() {
       if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
-      layers.forEach(drawLayer);
+      if (back) {
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.restore();
+        layers.forEach(function (G) { if (G.moving) drawLayer(G); });
+      } else layers.forEach(drawLayer);
     }
 
     function frame(now) {
       if (!running) return;
-      if (now - last >= 33) { t += (last ? Math.min(.1, (now - last) / 1000) : 0); last = now; draw(); }
+      if (now >= scrollQuietAt && now - last >= FRAME_MS) { t += (last ? Math.min(.1, (now - last) / 1000) : 0); last = now; draw(); }
       requestAnimationFrame(frame);
     }
     function play() { if (!animate || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
@@ -207,8 +233,10 @@
           ctx.fillStyle = g; ctx.fill();
         }
         path(s);
-        ctx.save(); ctx.strokeStyle = s.c; ctx.lineWidth = s.lw; ctx.globalAlpha = s.fill ? .95 : .7;
-        if (s.fill) { ctx.shadowColor = '#a5b4ff'; ctx.shadowBlur = 12; }
+        ctx.save();
+        // cheap glow: a wide faint stroke instead of shadowBlur
+        if (s.fill) { ctx.strokeStyle = '#a5b4ff'; ctx.globalAlpha = .22; ctx.lineWidth = 7; ctx.stroke(); }
+        ctx.strokeStyle = s.c; ctx.lineWidth = s.lw; ctx.globalAlpha = s.fill ? .95 : .7;
         ctx.stroke(); ctx.restore();
       }
       var main = S[0].data;
@@ -231,12 +259,14 @@
     }
     function frame(now) {
       if (!running) return;
+      requestAnimationFrame(frame);
+      if (now < scrollQuietAt || (last && now - last < 33)) return;
       var dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
       offset += SPEED * dt;
       while (offset >= STEP) { offset -= STEP; advance(); }
-      draw(); requestAnimationFrame(frame);
+      draw();
     }
-    function play() { if (reduce || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
+    function play() { if (reduce || lite || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
     function pause() { running = false; }
     size(); draw();
     addEventListener('resize', function () { size(); draw(); });

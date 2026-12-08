@@ -74,14 +74,27 @@
   var lastActive = -2, lastPct = -1, ticking = false;
 
   var hdr = $('#hdr'), heroEl = $('#top'), contactEl = $('#contact'), rail = $('.rail');
+  // Layout is measured only on load/resize, never inside the scroll handler (no forced reflow).
+  var M = { heroH: 0, contactTop: 0, max: 0, vh: 0, tops: [] };
+  var measure = function () {
+    M.vh = innerHeight;
+    M.heroH = heroEl ? heroEl.offsetHeight : 0;
+    M.contactTop = contactEl ? contactEl.offsetTop : 0;
+    M.max = document.documentElement.scrollHeight - innerHeight;
+    M.tops = sections.map(function (s) { return s ? s.offsetTop : Infinity; });
+  };
+  var lastOver = null, lastHidden = null;
   var onScroll = function () {
     ticking = false;
+    var sy = scrollY;
     // transparent header while it sits over the blue hero
-    if (hdr && heroEl) hdr.classList.toggle('over-hero', scrollY < heroEl.offsetHeight * 0.55 - 64);
+    var over = sy < M.heroH * 0.55 - 64;
+    if (hdr && over !== lastOver) { lastOver = over; hdr.classList.toggle('over-hero', over); }
     // hide the side rail over the blue bands
-    if (rail && heroEl && contactEl) rail.classList.toggle('hidden', scrollY + innerHeight * 0.5 < heroEl.offsetHeight || scrollY + innerHeight * 0.5 > contactEl.offsetTop);
-    var max = document.documentElement.scrollHeight - innerHeight;
-    var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
+    var mid = sy + M.vh * 0.5, hide = mid < M.heroH || mid > M.contactTop;
+    if (rail && hide !== lastHidden) { lastHidden = hide; rail.classList.toggle('hidden', hide); }
+    var max = M.max;
+    var p = max > 0 ? Math.min(1, Math.max(0, sy / max)) : 1;
     if (bar) bar.style.transform = 'scaleX(' + p + ')';
     var whole = Math.round(p * 100);
     if (pct && whole !== lastPct) {
@@ -89,8 +102,8 @@
       pct.textContent = whole >= 100 ? 'deployed ✓' : 'deploying… ' + whole + '%';
       pct.classList.toggle('done', whole >= 100);
     }
-    var probe = scrollY + innerHeight * 0.4, active = -1;
-    sections.forEach(function (s, i) { if (s && s.offsetTop <= probe) active = i; });
+    var probe = sy + M.vh * 0.4, active = -1;
+    M.tops.forEach(function (top, i) { if (top <= probe) active = i; });
     if (p >= 0.995) active = ids.length - 1;
     if (active !== lastActive) {
       lastActive = active;
@@ -102,8 +115,14 @@
     }
   };
   var requestTick = function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+  var remeasure = function () { measure(); requestTick(); };
   addEventListener('scroll', requestTick, { passive: true });
-  addEventListener('resize', requestTick);
+  addEventListener('resize', remeasure);
+  addEventListener('load', remeasure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+  // <details> in project cards change page height when opened
+  document.addEventListener('toggle', remeasure, true);
+  measure();
   onScroll();
 
   if (!hasIO) { $$('.reveal').forEach(function (el) { el.classList.add('in'); }); root.classList.add('js'); return; }

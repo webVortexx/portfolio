@@ -56,7 +56,13 @@
       };
       setTimeout(type, 260);
     };
-    setTimeout(nextLine, 400);
+    // start typing once the terminal is on screen
+    if ('IntersectionObserver' in window) {
+      var termIO = new IntersectionObserver(function (e) {
+        if (e[0].isIntersecting) { termIO.disconnect(); setTimeout(nextLine, 250); }
+      }, { threshold: 0.35 });
+      termIO.observe(term);
+    } else setTimeout(nextLine, 400);
   }
 
   // ---------- Scroll: deploy progress, side rail, nav highlight ----------
@@ -67,8 +73,13 @@
   var navLinks = ids.map(function (id) { return $('.nav-links a[href="#' + id + '"]'); });
   var lastActive = -2, lastPct = -1, ticking = false;
 
+  var hdr = $('#hdr'), heroEl = $('#top'), contactEl = $('#contact'), rail = $('.rail');
   var onScroll = function () {
     ticking = false;
+    // transparent header while it sits over the blue hero
+    if (hdr && heroEl) hdr.classList.toggle('over-hero', scrollY < heroEl.offsetHeight * 0.55 - 64);
+    // hide the side rail over the blue bands
+    if (rail && heroEl && contactEl) rail.classList.toggle('hidden', scrollY + innerHeight * 0.5 < heroEl.offsetHeight || scrollY + innerHeight * 0.5 > contactEl.offsetTop);
     var max = document.documentElement.scrollHeight - innerHeight;
     var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
     if (bar) bar.style.transform = 'scaleX(' + p + ')';
@@ -128,7 +139,7 @@
   // ---------- Pipeline: a packet travels through the stages ----------
   var pipe = $('.pipeline');
   if (pipe && !reduce) {
-    var stages = $$('.stage', pipe), ticks = $$('.tick', pipe);
+    var stages = $$('.stage-step', pipe), ticks = $$('.tick', pipe);
     var state = $('#run-state'), txt = $('#run-txt');
     var packet = document.createElement('span');
     packet.className = 'packet';

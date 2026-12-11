@@ -21,7 +21,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `css/style.css` | All styles; design tokens at the top |
 | `js/fx.js` | Procedural canvas grass (hero, project cards, contact) and the monitoring waveform; pauses off-screen and respects reduced motion |
 | `js/main.js` | Live IST clock, mobile menu, copy-email, fade-in and nav highlight (the page works without it) |
-| `fonts/` | Space Grotesk, Space Grotesk, Inter and JetBrains Mono, self-hosted |
+| `fonts/` | Space Grotesk, Inter and JetBrains Mono, self-hosted |
 | `404.html`, `sitemap.xml`, `og.png` | Hosting and sharing |
 
 ## Update the résumé PDF

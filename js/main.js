@@ -67,7 +67,7 @@
 
   // ---------- Scroll: deploy progress, side rail, nav highlight ----------
   var bar = $('#deploy-bar'), pct = $('#deploy-pct');
-  var ids = ['work', 'pipeline', 'experience', 'skills', 'contact'];
+  var ids = ['about', 'work', 'experience', 'skills', 'contact'];
   var sections = ids.map(function (id) { return document.getElementById(id); });
   var railLinks = ids.map(function (id) { return $('.rail a[data-sec="' + id + '"]'); });
   var navLinks = ids.map(function (id) { return $('.nav-links a[href="#' + id + '"]'); });

@@ -20,7 +20,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `resume.pdf` | PDF made from `resume.html` |
 | `css/style.css` | All styles; design tokens at the top |
 | `js/fx.js` | Procedural canvas grass (hero, project cards, contact) and the monitoring waveform; pauses off-screen and respects reduced motion |
-| `js/main.js` | Live IST clock, terminal typing, copy-email, fade-in and nav highlight (the page works without it) |
+| `js/main.js` | Live IST clock, mobile menu, copy-email, fade-in and nav highlight (the page works without it) |
 | `fonts/` | Instrument Serif, Inter and JetBrains Mono, self-hosted |
 | `404.html`, `sitemap.xml`, `og.png` | Hosting and sharing |
 

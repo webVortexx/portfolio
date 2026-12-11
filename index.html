@@ -124,26 +124,18 @@
         <p class="tag-chip">Work</p>
         <h2>Things I've <em>built</em></h2>
       </div>
-      <p>Six projects from my job at Cubastion and one of my own. Open a card to see the problem, what I did and how it turned out.</p>
+      <p>Five platforms I built and run at Cubastion and on my own, and a few smaller pieces. Open any one for the full story.</p>
     </div>
 
-    <div class="bento">
-      <!-- Private AKS -->
-      <article id="p-aks" class="b-card span-5 reveal">
-        <div class="vis" aria-hidden="true">
-          <div class="dia">
-            <div class="row"><span class="nd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg>one ingress IP</span><i class="wire"></i><span class="nd strong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>AKS <small>private API</small></span></div>
-            <div class="fan"><span class="nd">ACR</span><span class="nd">Key Vault</span><span class="nd">PostgreSQL</span></div>
-            <span class="note"><span class="led"></span>private endpoints · 0 public</span>
-          </div>
-          <canvas class="field" data-field="card" data-seed="5"></canvas>
-        </div>
-        <div class="txt">
-          <p class="meta">Personal project · Azure</p>
-          <h3>Private AKS Platform on Azure</h3>
-          <p>A microservices platform with zero public endpoints, built entirely as code.</p>
+    <div class="cases">
+      <!-- 01 Private AKS -->
+      <article id="p-aks" class="case reveal">
+        <div class="case-txt">
+          <p class="case-no"><span>01</span>Personal project · Azure</p>
+          <h3>Private AKS platform on Azure</h3>
+          <p class="stat"><b>0</b><span>public endpoints. The API server, registry, secrets and database are all private.</span></p>
           <details>
-            <summary>Read more</summary>
+            <summary>How I built it</summary>
             <dl class="spec">
               <div><dt>Problem</dt><dd>Run a multi-service platform on Azure where nothing (the API server, registry, secrets or database) is reachable from the public internet.</dd></div>
               <div><dt>What I did</dt><dd>Private API server, ACR pulled through the kubelet identity, Key Vault and PostgreSQL behind private endpoints, one ingress IP. Six Terraform modules under subscription-wide Azure Policy; seven microservices isolated with Calico NetworkPolicy.</dd></div>
@@ -153,23 +145,24 @@
             <a class="link" href="https://github.com/webVortexx/aks-private-platform">View the code ↗</a>
           </details>
         </div>
+        <div class="vis case-vis" aria-hidden="true">
+          <div class="dia">
+            <div class="row"><span class="nd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg>one ingress IP</span><i class="wire"></i><span class="nd strong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>AKS <small>private API</small></span></div>
+            <div class="fan"><span class="nd">ACR</span><span class="nd">Key Vault</span><span class="nd">PostgreSQL</span></div>
+            <span class="note"><span class="led"></span>private endpoints · 0 public</span>
+          </div>
+          <canvas class="field" data-field="card" data-seed="5"></canvas>
+        </div>
       </article>
 
-      <!-- Centralized egress -->
-      <article id="p-egress" class="b-card span-7 reveal">
-        <div class="vis" aria-hidden="true">
-          <div class="dia">
-            <div class="row"><span class="nd">OKE pods</span><i class="wire"></i><span class="nd">DRG</span><i class="wire"></i><span class="nd strong hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/></svg>Network Firewall</span><i class="wire"></i><span class="nd">Internet</span></div>
-            <div class="fan offset"><span class="nd">FastConnect <small>scoped SNAT</small></span></div>
-          </div>
-          <canvas class="field" data-field="card" data-seed="3"></canvas>
-        </div>
-        <div class="txt">
-          <p class="meta">Cubastion · OCI · self-initiated</p>
-          <h3>Centralized egress on OCI</h3>
-          <p>One inspected exit and one predictable IP for every OKE cluster.</p>
+      <!-- 02 Centralized egress -->
+      <article id="p-egress" class="case reveal">
+        <div class="case-txt">
+          <p class="case-no"><span>02</span>Cubastion · Oracle Cloud · my own initiative</p>
+          <h3>Centralized egress on Oracle Cloud</h3>
+          <p class="stat"><b>1</b><span>inspected exit and one fixed IP for every OKE cluster.</span></p>
           <details>
-            <summary>Read more</summary>
+            <summary>How I built it</summary>
             <dl class="spec">
               <div><dt>Problem</dt><dd>Outbound traffic from prod and non-prod OKE clusters needed to leave through an inspected path with a predictable source IP.</dd></div>
               <div><dt>What I did</dt><dd>Routed all OKE egress through a DRG and OCI Network Firewall. Validated the path from inside a live Siebel pod, then extended it to FastConnect partners via scoped SNAT.</dd></div>
@@ -178,25 +171,23 @@
             <ul class="tags"><li>DRG</li><li>Network Firewall</li><li>SNAT</li><li>OKE</li><li>FastConnect</li></ul>
           </details>
         </div>
+        <div class="vis case-vis" aria-hidden="true">
+          <div class="dia">
+            <div class="row"><span class="nd">OKE pods</span><i class="wire"></i><span class="nd">DRG</span><i class="wire"></i><span class="nd strong hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/></svg>Network Firewall</span><i class="wire"></i><span class="nd">Internet</span></div>
+            <div class="fan offset"><span class="nd">FastConnect <small>scoped SNAT</small></span></div>
+          </div>
+          <canvas class="field" data-field="card" data-seed="3"></canvas>
+        </div>
       </article>
 
-      <!-- Availability monitoring (wide) -->
-      <article id="p-monitoring" class="b-card wide span-12 reveal">
-        <div class="vis" aria-hidden="true">
-          <div class="dia">
-            <div class="row"><span class="nd">FluxCD</span><i class="wire"></i><span class="nd">Prometheus</span><i class="wire"></i><span class="nd strong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>Grafana <small>SLO dashboard</small></span></div>
-            <div class="fan"><span class="nd">Oracle 19c <small>DB exporter</small></span></div>
-          </div>
-          <canvas class="field" data-field="card" data-seed="7"></canvas>
-          <canvas class="wave" data-wave></canvas>
-        </div>
-        <div class="txt">
-          <p class="meta">Cubastion · Observability</p>
+      <!-- 03 Availability monitoring -->
+      <article id="p-monitoring" class="case reveal">
+        <div class="case-txt">
+          <p class="case-no"><span>03</span>Cubastion · Monitoring</p>
           <h3>Availability monitoring</h3>
-          <p>Per-service health from 50+ production servers on a live SLO dashboard.</p>
-          <ul class="kpis"><li><b>50+</b><span>servers reporting</span></li><li><b>1</b><span>SLO dashboard</span></li><li><b>19c</b><span>Oracle DB metrics</span></li></ul>
+          <p class="stat"><b>50+</b><span>production servers reporting per-service health to one SLO dashboard.</span></p>
           <details>
-            <summary>Read more</summary>
+            <summary>How I built it</summary>
             <ul class="points">
               <li>Bootstrapped Flux for the monitoring platform; 50+ servers report per-service health to an SLO dashboard.</li>
               <li>Built a Prometheus and Grafana stack for Oracle 19c metrics.</li>
@@ -204,24 +195,24 @@
             <ul class="tags"><li>FluxCD</li><li>Prometheus</li><li>Grafana</li><li>Oracle DB Exporter</li></ul>
           </details>
         </div>
+        <div class="vis case-vis" aria-hidden="true">
+          <div class="dia">
+            <div class="row"><span class="nd">FluxCD</span><i class="wire"></i><span class="nd">Prometheus</span><i class="wire"></i><span class="nd strong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>Grafana <small>SLO dashboard</small></span></div>
+            <div class="fan"><span class="nd">Oracle 19c <small>DB exporter</small></span></div>
+          </div>
+          <canvas class="field" data-field="card" data-seed="7"></canvas>
+          <canvas class="wave" data-wave></canvas>
+        </div>
       </article>
 
-      <!-- Greenfield OCI -->
-      <article id="p-oci" class="b-card span-6 reveal">
-        <div class="vis" aria-hidden="true">
-          <div class="dia">
-            <div class="row"><span class="nd strong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>terraform <small>module "env"</small></span></div>
-            <div class="fan"><span class="nd">HUB</span><span class="nd">Non-Prod</span><span class="nd">UAT</span><span class="nd">Dev</span></div>
-            <span class="note"><span class="led"></span>new env = one module call</span>
-          </div>
-          <canvas class="field" data-field="card" data-seed="11"></canvas>
-        </div>
-        <div class="txt">
-          <p class="meta">Cubastion · OCI</p>
-          <h3>Greenfield OCI platform</h3>
-          <p>Four environments from one Terraform codebase, shipped through CI/CD.</p>
+      <!-- 04 Greenfield OCI -->
+      <article id="p-oci" class="case reveal">
+        <div class="case-txt">
+          <p class="case-no"><span>04</span>Cubastion · Oracle Cloud</p>
+          <h3>Greenfield Oracle Cloud platform</h3>
+          <p class="stat"><b>4</b><span>environments from one Terraform codebase. A new one is a single module call.</span></p>
           <details>
-            <summary>Read more</summary>
+            <summary>How I built it</summary>
             <dl class="spec">
               <div><dt>Problem</dt><dd>A new Oracle Cloud platform for Siebel CRM needed HUB, Non-Prod, UAT and Dev environments built from scratch, consistently.</dd></div>
               <div><dt>What I did</dt><dd>Wrote all of the Terraform for the four environments with remote state locking, delivered through an OCI DevOps CI/CD pipeline.</dd></div>
@@ -230,24 +221,24 @@
             <ul class="tags"><li>Terraform</li><li>OCI DevOps</li><li>OKE</li><li>Remote state</li></ul>
           </details>
         </div>
+        <div class="vis case-vis" aria-hidden="true">
+          <div class="dia">
+            <div class="row"><span class="nd strong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>terraform <small>module "env"</small></span></div>
+            <div class="fan"><span class="nd">HUB</span><span class="nd">Non-Prod</span><span class="nd">UAT</span><span class="nd">Dev</span></div>
+            <span class="note"><span class="led"></span>new env = one module call</span>
+          </div>
+          <canvas class="field" data-field="card" data-seed="11"></canvas>
+        </div>
       </article>
 
-      <!-- Multi-tenant AKS -->
-      <article id="p-gitops" class="b-card span-6 reveal">
-        <div class="vis" aria-hidden="true">
-          <div class="dia">
-            <div class="row"><span class="nd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M18 11.5c0 3-3 4.5-9.5 4.5"/></svg>git</span><i class="wire"></i><span class="nd strong">FluxCD v2 <small>pull-based</small></span></div>
-            <div class="ns-grid"><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
-            <span class="note"><span class="led"></span>30+ namespaces · drift auto-corrected</span>
-          </div>
-          <canvas class="field" data-field="card" data-seed="13"></canvas>
-        </div>
-        <div class="txt">
-          <p class="meta">Cubastion · Azure</p>
+      <!-- 05 Multi-tenant AKS -->
+      <article id="p-gitops" class="case reveal">
+        <div class="case-txt">
+          <p class="case-no"><span>05</span>Cubastion · Azure</p>
           <h3>Multi-tenant AKS with GitOps</h3>
-          <p>30+ namespaces delivered from Git, with self-healing drift correction.</p>
+          <p class="stat"><b>30+</b><span>namespaces delivered from Git, with drift fixed automatically.</span></p>
           <details>
-            <summary>Read more</summary>
+            <summary>How I built it</summary>
             <ul class="points">
               <li>Runs 30+ namespaces with pull-based FluxCD delivery and self-healing drift correction.</li>
               <li>Node pool scaling, OS and cluster upgrades; crashlooping pods and Flux sync faults fixed within SLA.</li>
@@ -255,68 +246,53 @@
             <ul class="tags"><li>AKS</li><li>FluxCD v2</li><li>RBAC</li></ul>
           </details>
         </div>
-      </article>
-
-      <!-- Siebel ingress -->
-      <article class="b-card light span-4 reveal">
-        <div class="vis" aria-hidden="true">
+        <div class="vis case-vis" aria-hidden="true">
           <div class="dia">
-            <div class="row"><span class="nd">OCI LB</span><i class="wire"></i><span class="nd">Traefik</span><i class="wire"></i><span class="nd">pods</span></div>
-            <span class="note" style="background:var(--ok-soft);color:var(--ok)"><span class="led"></span>TLS current · Dev + UAT</span>
+            <div class="row"><span class="nd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M18 11.5c0 3-3 4.5-9.5 4.5"/></svg>git</span><i class="wire"></i><span class="nd strong">FluxCD v2 <small>pull-based</small></span></div>
+            <div class="ns-grid"><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+            <span class="note"><span class="led"></span>30+ namespaces · drift auto-corrected</span>
           </div>
-        </div>
-        <div class="txt">
-          <p class="meta">Cubastion · OCI</p>
-          <h3>External ingress for Siebel</h3>
-          <p>The full path from OCI load balancers to pods.</p>
-          <details>
-            <summary>Read more</summary>
-            <ul class="points">
-              <li>Owned the full path from OCI load balancers to pods through Traefik ingress.</li>
-              <li>Compared path and hostname routing; kept TLS current across Dev and UAT.</li>
-            </ul>
-            <ul class="tags"><li>OCI Flexible LB</li><li>Traefik</li><li>TLS</li></ul>
-          </details>
+          <canvas class="field" data-field="card" data-seed="13"></canvas>
         </div>
       </article>
+    </div>
 
-      <!-- Secure desktop -->
-      <article class="b-card light span-4 reveal">
-        <div class="vis" aria-hidden="true">
-          <div class="dia">
-            <div class="row"><span class="nd">image</span><i class="wire"></i><span class="nd">pools</span><i class="wire"></i><span class="nd">policies</span></div>
-            <div class="fan"><span class="nd">users · self-serve</span></div>
-          </div>
-        </div>
-        <div class="txt">
-          <p class="meta">Cubastion · OCI</p>
-          <h3>OCI Secure Desktop</h3>
-          <p>A new capability, delivered end to end and documented.</p>
-          <details>
-            <summary>Read more</summary>
-            <ul class="points">
-              <li>Delivered a new capability end to end: custom image, desktop pools, policies and user assignment.</li>
-              <li>Documented it so developers can serve themselves.</li>
-            </ul>
-            <ul class="tags"><li>OCI</li><li>Custom images</li><li>IAM policies</li></ul>
-          </details>
-        </div>
+    <p class="also-h reveal">Also</p>
+    <div class="also">
+      <article class="mini reveal">
+        <p class="case-no">Cubastion · Oracle Cloud</p>
+        <h3>External ingress for Siebel</h3>
+        <p>The full path from OCI load balancers to pods.</p>
+        <details>
+          <summary>More</summary>
+          <ul class="points">
+            <li>Owned the full path from OCI load balancers to pods through Traefik ingress.</li>
+            <li>Compared path and hostname routing; kept TLS current across Dev and UAT.</li>
+          </ul>
+          <ul class="tags"><li>OCI Flexible LB</li><li>Traefik</li><li>TLS</li></ul>
+        </details>
       </article>
-
-      <!-- GitHub -->
-      <article class="b-card light span-4 reveal">
-        <div class="vis" style="height:auto;padding:24px 26px 0">
-          <div class="repo-list">
-            <a href="https://github.com/webVortexx/terraform-aws-project"><span>terraform-aws-project/</span><span>↗</span></a>
-            <a href="https://github.com/webVortexx/flux-poc"><span>flux-poc/</span><span>↗</span></a>
-            <a href="https://github.com/webVortexx/azurepractice"><span>azurepractice/</span><span>↗</span></a>
-          </div>
-        </div>
-        <div class="txt">
-          <p class="meta">Open source · GitHub</p>
-          <h3>More on GitHub</h3>
-          <p>Terraform on AWS, a Flux proof of concept and Azure practice labs.</p>
-          <a class="link" href="https://github.com/webVortexx">github.com/webVortexx ↗</a>
+      <article class="mini reveal">
+        <p class="case-no">Cubastion · Oracle Cloud</p>
+        <h3>OCI Secure Desktop</h3>
+        <p>A new capability, delivered end to end and documented.</p>
+        <details>
+          <summary>More</summary>
+          <ul class="points">
+            <li>Delivered a new capability end to end: custom image, desktop pools, policies and user assignment.</li>
+            <li>Documented it so developers can serve themselves.</li>
+          </ul>
+          <ul class="tags"><li>OCI</li><li>Custom images</li><li>IAM policies</li></ul>
+        </details>
+      </article>
+      <article class="mini reveal">
+        <p class="case-no">Open source · GitHub</p>
+        <h3>More on GitHub</h3>
+        <p>Terraform on AWS, a Flux proof of concept and Azure practice labs.</p>
+        <div class="repo-list">
+          <a href="https://github.com/webVortexx/terraform-aws-project"><span>terraform-aws-project/</span><span>↗</span></a>
+          <a href="https://github.com/webVortexx/flux-poc"><span>flux-poc/</span><span>↗</span></a>
+          <a href="https://github.com/webVortexx/azurepractice"><span>azurepractice/</span><span>↗</span></a>
         </div>
       </article>
     </div>

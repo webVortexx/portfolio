@@ -659,3 +659,30 @@ section{padding-block:var(--s9)}
 .mini .repo-list a{background:#fff;border-color:var(--line);color:var(--ink)}
 .mini .repo-list a:hover{border-color:var(--cobalt);color:var(--cobalt)}
 .case-vis .ns-grid i.on{background:#fff;border-color:#fff}
+
+/* ===== Page background: fading dot grid + soft colour glows (static) ===== */
+.about,.work,#experience,#skills{position:relative;isolation:isolate}
+.about::before,.work::before,#experience::before,#skills::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:radial-gradient(rgb(36 67 240/.16) 1px,transparent 1.3px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 45%,#000 10%,transparent 78%);mask-image:radial-gradient(ellipse 75% 65% at 50% 45%,#000 10%,transparent 78%)}
+.about::after,.work::after,#experience::after,#skills::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.about::after{background:radial-gradient(560px 420px at 88% 30%,rgb(36 67 240/.13),transparent 70%),radial-gradient(420px 320px at 6% 85%,rgb(8 145 178/.09),transparent 70%)}
+.work::after{background:radial-gradient(620px 460px at 4% 18%,rgb(234 88 12/.09),transparent 70%),radial-gradient(700px 520px at 98% 52%,rgb(124 58 237/.10),transparent 70%),radial-gradient(560px 420px at 10% 88%,rgb(219 39 119/.08),transparent 70%)}
+#experience::after{background:radial-gradient(600px 440px at 92% 25%,rgb(8 145 178/.10),transparent 70%),radial-gradient(480px 360px at 2% 75%,rgb(36 67 240/.09),transparent 70%)}
+#skills::after{background:radial-gradient(560px 420px at 8% 30%,rgb(124 58 237/.08),transparent 70%),radial-gradient(520px 400px at 94% 80%,rgb(234 88 12/.07),transparent 70%)}
+/* cards stay crisp on top of the glow */
+.case,.mini,.panel,.skill-grid{position:relative}
+/* v2: one continuous layer behind all light sections (no seams between sections) */
+.about::before,.work::before,#experience::before,#skills::before,.about::after,.work::after,#experience::after,#skills::after{content:none}
+#main{position:relative;isolation:isolate}
+#main::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:radial-gradient(rgb(36 67 240/.2) 1px,transparent 1.4px);background-size:24px 24px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
+#main::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(760px 560px at 92% 17%,rgb(36 67 240/.16),transparent 70%),
+  radial-gradient(620px 480px at 4% 26%,rgb(8 145 178/.13),transparent 70%),
+  radial-gradient(760px 560px at 0% 38%,rgb(234 88 12/.12),transparent 70%),
+  radial-gradient(820px 620px at 100% 48%,rgb(124 58 237/.14),transparent 70%),
+  radial-gradient(700px 540px at 2% 60%,rgb(219 39 119/.10),transparent 70%),
+  radial-gradient(720px 540px at 96% 71%,rgb(8 145 178/.13),transparent 70%),
+  radial-gradient(680px 520px at 6% 82%,rgb(124 58 237/.11),transparent 70%)}

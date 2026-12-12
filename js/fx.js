@@ -254,7 +254,7 @@
       while (offset >= STEP) { offset -= STEP; advance(); }
       draw();
     }
-    function play() { if (reduce || lite || calm || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
+    function play() { if (cv.getAttribute('data-wave') === 'static' || reduce || lite || calm || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
     function pause() { running = false; }
     size(); draw();
     addEventListener('resize', function () { size(); draw(); });

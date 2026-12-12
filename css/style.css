@@ -686,3 +686,59 @@ section{padding-block:var(--s9)}
   radial-gradient(700px 540px at 2% 60%,rgb(219 39 119/.10),transparent 70%),
   radial-gradient(720px 540px at 96% 71%,rgb(8 145 178/.13),transparent 70%),
   radial-gradient(680px 520px at 6% 82%,rgb(124 58 237/.11),transparent 70%)}
+
+/* ===== Restraint pass: remove the "generated page" defaults ===== */
+:root{--mono:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--code:"JetBrains Mono",ui-monospace,Consolas,monospace}
+/* motion: only the hero grass moves on its own */
+.js .reveal{opacity:1;transform:none;transition:none}
+.wire,.dia .wire,.ns-grid i.on,.led.pulse{animation:none}
+.case:hover,.mini:hover{transform:none;box-shadow:none;border-color:transparent}
+.case:hover h3{color:var(--ink)}
+/* no decorative washes or patterns */
+#main::before,#main::after,.vis::after{content:none}
+.hero{background:#2340ee}
+/* labels: sentence case, normal tracking, set in the text face */
+.nav-links,.case-no,.facts span,.recent-h,.c-meta,.cert span,.foot,.tags li,.note,.case summary,.mini summary,.recent-all,.panel-head,.nd small,.org{text-transform:none;letter-spacing:0;font-family:var(--sans)}
+.nav-links{font-size:.9375rem;font-weight:500;gap:28px}
+.nav-links a{padding:6px 0}
+.sec-head h2,.about h2{margin-top:0}
+.facts span{font-size:.8125rem;font-weight:400;color:rgb(255 255 255/.72)}
+.recent-h{font-size:1rem;font-weight:600;color:#fff}
+.recent a{grid-template-columns:1fr}
+.recent a::before{content:none}
+.recent-all{font-size:.9375rem;font-weight:600}
+/* projects: no card boxes; colour lives in the diagram panel only */
+.cases{gap:clamp(56px,7vw,96px)}
+.case{border:0;border-radius:0;background:none;box-shadow:none;padding:0}
+.case-txt{padding:0}
+.case-no{font-size:.9375rem;font-weight:500;color:var(--muted);gap:0}
+.case-vis{background:var(--c);border-radius:6px}
+.result{margin-top:var(--s4);max-width:32em;font-size:1.125rem;line-height:1.55;color:var(--ink-2)}
+.result b{color:var(--ink);font-weight:600}
+.case summary,.mini summary{font-size:.875rem;font-weight:600;padding:9px 16px}
+.case summary::after,.mini summary::after{content:none}
+.case details[open] summary,.mini details[open] summary{background:var(--ink);border-color:var(--ink);color:#fff}
+.case .spec dt{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.875rem;font-weight:600;color:var(--ink)}
+.also-h{margin-top:clamp(64px,8vw,104px);font:600 1.375rem/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);text-transform:none}
+.also{gap:0;margin-top:var(--s4);border-top:1px solid var(--line)}
+.mini{border:0;border-radius:0;background:none;padding:24px 28px 0 0}
+.mini + .mini{padding-left:28px;border-left:1px solid var(--line)}
+.mini .case-no{font-size:.875rem}
+.repo-list{font-family:var(--code)}
+@media (max-width:900px){.mini,.mini + .mini{padding:22px 0 0;border-left:0}.mini + .mini{border-top:1px solid var(--line);margin-top:22px}}
+/* experience: plain timeline, no pills or shadows */
+.panel{box-shadow:none}
+.c-meta{font-size:.875rem;gap:10px}
+.c-meta .ref,.c-meta .ref.tag{background:none;border:0;padding:0;border-radius:0;color:var(--ink);font-weight:600;font-size:.875rem}
+.org{font-size:.9375rem;font-weight:500}
+.cert span{font-size:.8125rem}
+/* tool lists read as text, not chips */
+.chips{display:block}
+.chips li{display:inline;padding:0;border:0;border-radius:0;background:none;font:400 .96875rem/1.7 var(--sans);color:var(--ink-2)}
+.chips li:not(:last-child)::after{content:", "}
+.skill-grid{background:none;border:0;border-radius:0;gap:32px 48px}
+.skill{padding:0;background:none}
+.skill h3{font-size:1.0625rem}
+.foot{font-size:.875rem}
+.contact{background:#2340ee}
+.mini details,.mini .repo-list{margin-top:10px;padding-top:0}

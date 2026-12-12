@@ -618,3 +618,44 @@ section{padding-block:var(--s9)}
 .case:nth-child(even){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 @media (max-width:900px){.case:nth-child(even){grid-template-columns:1fr}}
 .mini{justify-content:flex-start}
+
+/* ===== Work v3: light cards, one colour per project ===== */
+.work{background:none;color:var(--ink)}
+.work .sec-head h2{color:var(--ink)}
+.work .sec-head h2 em{color:var(--cobalt)}
+.work .sec-head > p{color:var(--ink-2)}
+.work .tag-chip{color:var(--cobalt)}
+.cases{border-top:0;display:grid;gap:22px}
+.case{--c:#2443f0;padding:clamp(20px,2.6vw,30px);border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 1px 2px rgb(11 16 32/.04);transition:transform .3s ease,box-shadow .3s ease,border-color .3s}
+.case:nth-child(1){--c:#2443f0}
+.case:nth-child(2){--c:#ea580c}
+.case:nth-child(3){--c:#0891b2}
+.case:nth-child(4){--c:#7c3aed}
+.case:nth-child(5){--c:#db2777}
+.case:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 35%,var(--line));box-shadow:0 30px 60px -32px color-mix(in srgb,var(--c) 60%,transparent)}
+.case-txt{padding:clamp(4px,1vw,12px)}
+.case-no{color:var(--muted)}
+.case-no span{border-color:var(--c);color:var(--c)}
+.case h3{color:var(--ink)}
+.case:hover h3{color:var(--c)}
+.stat b{color:var(--c)}
+.stat span{color:var(--ink-2)}
+.case summary,.mini summary{color:var(--ink);border-color:var(--line)}
+.case summary:hover{background:var(--c);border-color:var(--c);color:#fff}
+.case .spec dt{color:var(--c)}
+.case .spec dd,.case .points,.mini .points{color:var(--ink-2)}
+.case .tags li,.mini .tags li{border-color:var(--line);color:var(--muted)}
+.case .link{color:var(--c)}
+.case-vis{border:0;background:radial-gradient(rgb(255 255 255/.16) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 62%,#0b1020))}
+.case:hover .case-vis{transform:none;box-shadow:none}
+.case-vis .nd{background:rgb(255 255 255/.14);border-color:rgb(255 255 255/.38)}
+.case-vis .nd.strong{background:#fff;border-color:#fff}
+.case-vis .ns-grid i{background:rgb(255 255 255/.18);border-color:rgb(255 255 255/.3)}
+.also-h{color:var(--muted)}
+.mini{background:#fff;border-color:var(--line)}
+.mini:hover{border-color:var(--cobalt);background:#fff;box-shadow:0 20px 40px -28px rgb(36 67 240/.5)}
+.mini > p:not(.case-no){color:var(--muted)}
+.mini summary:hover{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.mini .repo-list a{background:#fff;border-color:var(--line);color:var(--ink)}
+.mini .repo-list a:hover{border-color:var(--cobalt);color:var(--cobalt)}
+.case-vis .ns-grid i.on{background:#fff;border-color:#fff}

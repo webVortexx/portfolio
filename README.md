@@ -3,7 +3,9 @@
 Portfolio of Rahul Prajapati, DevOps / Site Reliability Engineer.
 Live at **https://webvortexx.github.io/portfolio/**.
 
-Plain HTML and CSS with a small, optional script. No framework and no build step; nothing loads from a CDN.
+The home page is a metro-style network map of my work. Each line is one area (career, Oracle Cloud, Kubernetes and GitOps, monitoring, my own projects). Each station opens the story of one project. Below the map, the same content is listed line by line as strip maps, so everything is readable without the map or without JavaScript.
+
+Plain HTML, CSS and one small script. No framework, no build step, nothing loaded from a CDN. Design decisions and tokens are recorded in [DESIGN.md](DESIGN.md).
 
 ## Run locally
 
@@ -15,18 +17,21 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 | Path | What it is |
 |---|---|
-| `index.html` | The portfolio page |
+| `index.html` | The map, the station index, tools, certifications and contact |
+| `css/site.css` | All styles; tokens at the top |
+| `js/map.js` | Station sheet (opens a stop over the map, with previous/next along the line), legend highlighting, copy email |
 | `resume.html` | Résumé, styled for A4 print |
 | `resume.pdf` | PDF made from `resume.html` |
-| `css/style.css` | All styles; design tokens at the top |
-| `js/fx.js` | Procedural canvas grass (hero, project cards, contact) and the monitoring waveform; pauses off-screen and respects reduced motion |
-| `js/main.js` | Live IST clock, mobile menu, copy-email, fade-in and nav highlight (the page works without it) |
-| `fonts/` | Space Grotesk, Inter and JetBrains Mono, self-hosted |
-| `404.html`, `sitemap.xml`, `og.png` | Hosting and sharing |
+| `fonts/` | Overpass, Atkinson Hyperlegible Next, Mukta (Devanagari), Overpass Mono; Inter and JetBrains Mono for the résumé |
+| `404.html`, `sitemap.xml`, `og.png`, `favicon.svg` | Hosting and sharing |
+
+## Adding a station
+
+1. Add an `<article class="stop" id="s-…" data-line="…">` to the right line in the "All stations" section.
+2. Add a station `<a class="stn" href="#s-…">` to the SVG map with its circle and label.
+3. Add its id to that line's `stops` list at the top of `js/map.js`, so previous/next work.
 
 ## Update the résumé PDF
-
-After editing `resume.html`, regenerate the PDF with headless Edge or Chrome:
 
 ```sh
 msedge --headless=new --no-pdf-header-footer --print-to-pdf=resume.pdf resume.html
@@ -34,4 +39,4 @@ msedge --headless=new --no-pdf-header-footer --print-to-pdf=resume.pdf resume.ht
 
 ## Credits
 
-Fonts: [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), SIL Open Font License, via Fontsource.
+Fonts via Fontsource, all under the SIL Open Font License: [Overpass](https://overpassfont.org/), [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/), [Mukta](https://ektype.in/), Inter and JetBrains Mono.

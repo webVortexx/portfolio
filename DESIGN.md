@@ -7,72 +7,62 @@ The single source of truth for how this site looks and why. If the CSS drifts fr
 - **Artifact:** personal portfolio for a DevOps / Site Reliability Engineer.
 - **Audience:** recruiters and engineering managers deciding quickly whether to talk; engineers who want proof of real infrastructure work.
 - **Primary action:** read one project, then email.
-- **Adjectives:** precise, legible, connected, grounded, a little playful.
-- **Essence:** a transit map of my work.
-- **References studied (Dec 2026):** devdeepsaha.in (one-screen tiles that act as doors; the favourite), jos.gg, edmund.novyrix.com, ezradesmonds.my.id, ditom.me, fahed-khan.vercel.app, muhammadaamirmalik.com. Lesson taken: each commits to one idea that belongs to its owner. Nothing is copied.
+- **Brief from Rahul:** "not too fancy, but not too simple". Personal, first person, no buzzwords.
+- **Adjectives:** clear, precise, confident, calm.
+- **Essence:** clean, with drawings.
+
+## How we got here (Dec 2026)
+
+Fifteen directions were mocked up on a canvas (bento tiles, server rack, engineering drawing, type poster, newspaper, status page, meadow, notebook, truck art, record sleeve, night sky, receipt, light tiles, clean with drawings, calm meadow). Rahul picked **N, "Clean, with drawings"**. An earlier full build as a metro map was rejected (he didn't want a railway theme).
 
 ## Aesthetic commitment
 
-Borrowed system: **a bilingual metro network map**, as printed for Delhi NCR. Infrastructure people think in topology, and Gurugram is where I live and work, so the form is both personal and clarifying.
+A clean white page with generous space and black rules. The one touch of character is the **drawings**: every project sits next to the architecture sketch I'd draw on a whiteboard if asked how it works. They are content, not decoration: they show system-design skill.
 
-- Lines are areas of work, each with its own colour.
-- Stations are projects; interchanges are where work connects (Cubastion, FluxCD).
-- The page is one map you explore by clicking stations, with the full content also listed line by line underneath (as in-train strip maps).
-
-Candidates considered: a control-room tile grid (closest to the favourite reference, but tiles are now a template); a giant-name minimal page (too close to two references). The map won because it is the only one that is specific to this person and this job.
-
-**Refused category default:** hero, about, project cards, skills, contact, stacked in a centred column.
-
-## Signature move
-
-The **"You are here"** marker at Cubastion, with a dotted **proposed extension** of the Career line to a station called **"Your team?"**, which is the contact link.
+**Signature move:** the whiteboard drawings, with the box that matters most outlined in the accent colour.
 
 ## Typography
 
-| Role | Face | Why |
-|---|---|---|
-| Signs, headings, map labels | Overpass 500 / 700 / 800 | Descends from Highway Gothic road signage |
-| Body | Atkinson Hyperlegible Next 400 / 700 | Built for legibility, suits wayfinding |
-| Devanagari | Mukta 600 | Bilingual name and Gurugram, like station signs |
-| Code / tool lists | Overpass Mono 500 | Same family as the signs |
+| Role | Face |
+|---|---|
+| Headings and body | Instrument Sans 400 / 500 / 600 / 700 |
+| Meta lines, tool lists, diagram labels | IBM Plex Mono 400 / 500 |
 
-Scale: base 17px, ratio 1.25 (13.6, 17, 21.25, 26.5, 33, 41.5, 52). Wide screens size the title by container width (cqw) so it scales with the map.
+Body 17px. Headline sizes are fluid (`clamp`); headings tightened to about -0.025em to -0.035em.
 
 ## Colour
 
 | Token | Value | Role |
 |---|---|---|
-| `--paper` | #fcfcfb | page |
-| `--surface` | #f1f2ef | hover, highlight |
-| `--ink` | #16181c | text, frame, sign bar, interchanges |
-| `--muted` | #596170 | secondary text |
-| `--rule` | #d9dbde | hairlines |
-| `--career` | #f2b200 | Career line; also the contact band and primary button |
-| `--oracle` | #d8352a | Oracle Cloud line |
-| `--k8s` | #cc3378 | Kubernetes & GitOps line |
-| `--mon` | #0e8a55 | Monitoring line |
-| `--own` | #1f63cc | My own projects line |
+| `--bg` | #ffffff | page |
+| `--panel` | #f6f7f5 | drawing panels, hover |
+| `--ink` | #15171a | headings, rules, diagram strokes |
+| `--text` | #2b2f35 | body copy |
+| `--muted` | #5f646d | meta, labels |
+| `--rule` | #e4e5e2 | light separators |
+| `--accent` | #c9381e | primary button, links on hover, highlighted diagram box |
 
-Neutral ink and paper carry about 60%, line colours appear only as lines, dots and swatches, and yellow is the one accent used on surfaces. No violet, no gradients.
+One accent only, used sparingly. Accent passes AA on white for text and buttons.
 
 ## Tokens
 
-- Spacing base 8: 8, 16, 24, 32, 48, 72, 112. Tight inside a stop, generous between lines and sections.
-- Radius: 4px for frames and buttons, pill only for line swatches and small buttons.
-- Edges: a 2px ink rule (map frame, sheet edge, section dividers). No drop shadows anywhere.
-- Motion: 160ms ease-out for hover, 240ms slide for the sheet, `cubic-bezier(.2,.8,.2,1)`. Reduced motion swaps the slide for a fade.
+- Spacing: 8, 16, 24, 32, 56, 96.
+- Radius: 6px on buttons and panels. Nothing rounder.
+- Edges: 1px ink rules between projects and sections, light rules inside. No shadows.
+- Motion: none beyond hover colour; smooth scroll only without reduced motion.
 
 ## Craft decisions
 
-- **Layout:** on wide frames the title sits in the map's empty north-west corner; the key runs along the bottom edge with "Not to scale". Under 980px the map scrolls sideways, starting centred on the interchange, and the strip maps carry the content.
-- **Components:** stations are real links (keyboard focusable, visible focus, underline on hover). The station sheet is a native `<dialog>` with Close, Esc, backdrop click and previous/next along the line. Legend buttons highlight one line on hover or focus and pin it on click (`aria-pressed`).
-- **Imagery:** none. The map is the image.
-- **Accessibility:** WCAG AA contrast for text; yellow is never used for text on white; line colour is never the only signal (every station is labelled); targets at least 32px; skip link; reduced motion honoured.
+- **Layout:** intro with a facts column; projects as two-column rows (text, drawing) that stack under 960px; "Also" in three columns; experience with certifications beside it; tools as a table; contact with a large question as the heading.
+- **Drawings:** inline SVG, `viewBox` 560 wide, mono 14px labels, 1.5px strokes, arrowheads from one shared marker, accent box via `<g class="hot">`. Each has `role="img"` and an `aria-label` that says what it shows. Under 420px a drawing scrolls sideways inside its panel rather than shrinking text.
+- **Disclosure:** "How I built it" is a native `<details>` (Problem, What I did, Result).
+- **Accessibility:** skip link, visible focus, real buttons and links, AA contrast, targets at least 34px.
 
-## Slop audit (Dec 2026)
+## Slop audit
 
-Checked against the frontend-design-deslop checklist: no Inter/Space Grotesk as the main face, no indigo, no gradients or glows, no card grid, no numbered sections, no stat triptych, no scroll-reveal, no fake pulsing status, no side-tab borders, no shadows. Bare-structure check: with colour stripped the page is still a map plus a route index, not a hero-and-cards template.
+No gradients or glows, no card grid, no numbered sections, no stat row, no scroll-reveal animation, no pill eyebrows, no icon tiles, one accent colour, not Inter / Space Grotesk.
 
 ## Changelog
 
-- 2026-12-13: Site rebuilt from scratch as a network map. Replaces the cobalt hero with procedural grass.
+- 2026-12-14: Rebuilt as "Clean, with drawings" (direction N). Replaces the metro map.
+- 2026-12-13: Metro network map (rejected).
